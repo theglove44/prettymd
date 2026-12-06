@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrettyMD</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/literata/wght.css">
+  <link rel="stylesheet" href="/vendor/literata/wght-italic.css">
+  <link rel="stylesheet" href="/vendor/inter/wght.css">
+  <link rel="stylesheet" href="/vendor/jetbrains/wght.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme-boot.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="sidebarToggle" type="button" title="Contents and files (Ctrl+B)" aria-label="Toggle sidebar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+      </button>
+      <a class="brand" href="/" id="brand" title="Start page">
+        <img src="/icon.svg" alt="" width="22" height="22">
+        <span>PrettyMD</span>
+      </a>
+      <div class="doc-heading" id="docHeading" hidden>
+        <span class="doc-name" id="docName"></span>
+        <span class="doc-meta" id="docMeta"></span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="openBtn" type="button" title="Open a file (Ctrl+O)" aria-label="Open a file">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
+      </button>
+      <div class="popover-anchor">
+        <button class="icon-btn" id="appearanceBtn" type="button" title="Appearance" aria-label="Appearance" aria-expanded="false" aria-controls="appearance">
+          <span class="aa" aria-hidden="true">Aa</span>
+        </button>
+        <div class="popover" id="appearance" hidden>
+          <div class="setting">
+            <span class="setting-label">Theme</span>
+            <div class="segmented" data-setting="theme">
+              <button type="button" data-value="auto">Auto</button>
+              <button type="button" data-value="light">Light</button>
+              <button type="button" data-value="sepia">Sepia</button>
+              <button type="button" data-value="dark">Dark</button>
+            </div>
+          </div>
+          <div class="setting">
+            <span class="setting-label">Typeface</span>
+            <div class="segmented" data-setting="font">
+              <button type="button" data-value="serif" class="font-serif-sample">Serif</button>
+              <button type="button" data-value="sans" class="font-sans-sample">Sans</button>
+            </div>
+          </div>
+          <div class="setting">
+            <span class="setting-label">Text size</span>
+            <div class="stepper">
+              <button type="button" id="sizeDown" aria-label="Smaller text">A−</button>
+              <output id="sizeValue">18</output>
+              <button type="button" id="sizeUp" aria-label="Larger text">A+</button>
+            </div>
+          </div>
+          <div class="setting">
+            <span class="setting-label">Line width</span>
+            <div class="segmented" data-setting="width">
+              <button type="button" data-value="narrow">Narrow</button>
+              <button type="button" data-value="medium">Medium</button>
+              <button type="button" data-value="wide">Wide</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Document navigation">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabToc" aria-selected="true" aria-controls="toc">Contents</button>
+      <button type="button" role="tab" id="tabFiles" aria-selected="false" aria-controls="files">Files</button>
+    </div>
+    <nav class="toc" id="toc" role="tabpanel" aria-labelledby="tabToc"></nav>
+    <nav class="files" id="files" role="tabpanel" aria-labelledby="tabFiles" hidden></nav>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main" id="main">
+    <!-- Start page -->
+    <section class="start" id="start">
+      <div class="start-inner">
+        <img class="start-logo" src="/icon.svg" alt="" width="56" height="56">
+        <h1>Read Markdown, beautifully.</h1>
+        <p class="lede">Point PrettyMD at a <code>.md</code> file and it turns into a clean, comfortable page.</p>
+        <div class="start-actions">
+          <button class="btn primary" id="startOpen" type="button">Open a file <kbd>Ctrl O</kbd></button>
+          <label class="btn" for="fileInput">Upload from computer</label>
+          <input type="file" id="fileInput" accept=".md,.markdown,.mdown,.mkd,.mkdn,.mdx,.txt,text/markdown,text/plain" hidden>
+        </div>
+        <p class="hint">Or drop a Markdown file anywhere on this window.</p>
+
+        <div class="recent" id="recentWrap" hidden>
+          <div class="recent-head">
+            <h2>Recent</h2>
+            <button type="button" class="link-btn" id="clearRecent">Clear</button>
+          </div>
+          <ul id="recent"></ul>
+        </div>
+
+        <p class="terminal-tip">From a terminal: <code>prettymd notes.md</code></p>
+      </div>
+    </section>
+
+    <!-- Reader -->
+    <article class="prose" id="article" hidden></article>
+    <footer class="doc-footer" id="docFooter" hidden></footer>
+  </main>
+
+  <dialog class="open-dialog" id="openDialog" aria-label="Open a file">
+    <form method="dialog" class="open-form" id="openForm" autocomplete="off">
+      <div class="open-input-row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="openInput" type="text" spellcheck="false" placeholder="Type to filter, or paste a path like ~/notes/plan.md" aria-label="File path or filter">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="open-crumbs" id="openCrumbs"></div>
+      <ul class="open-list" id="openList" role="listbox" aria-label="Files and folders"></ul>
+      <p class="open-error" id="openError" role="alert" hidden></p>
+      <div class="open-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>⌫</kbd> on empty goes up a folder</span>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="drop-overlay" id="dropOverlay" hidden><div>Drop to read</div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
